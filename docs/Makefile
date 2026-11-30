@@ -49,7 +49,7 @@ dir: $(PKG).info
 
 %.pdf: %.texi
 	@printf "Generating $@\n"
-	@texi2pdf --clean $< > /dev/null
+	@$(TEXI2PDF) --clean $< > /dev/null
 
 DOCS_DOMAIN = docs.$(DOMAIN)
 STAT_DOMAIN = stats.$(DOMAIN)
