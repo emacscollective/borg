@@ -34,4 +34,4 @@ Likewise try to reproduce it using an Emacs instance, in which only this package
 
 Explain (1) what behavior you expected, (2) what behavior you observed, (3) and how we can reproduce the issue.
 
-Do "M-x magit-version", trigger the issue again, and post the backtrace.
+Do "M-x toggle-debug-on-error", trigger the issue again, and post the backtrace.
