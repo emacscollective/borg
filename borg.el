@@ -8,7 +8,7 @@
 
 ;; Package-Version: 4.6.3
 ;; Package-Requires: (
-;;     (emacs "28.1")
+;;     (emacs "29.1")
 ;;     (epkg   "4.2")
 ;;     (magit  "4.7"))
 
@@ -140,8 +140,6 @@ enclosed in a `progn' form.  ELSE-FORMS may be empty."
 (declare-function org-texinfo-export-to-texinfo "ox-texinfo"
                   (&optional async subtreep visible-only body-only ext-plist))
 
-(defvar inhibit-message-regexps) ; added in Emacs 29.1
-
 (defvar native-comp-eln-load-path)
 (defvar native-compile-target-directory)
 
@@ -159,10 +157,9 @@ enclosed in a `progn' form.  ELSE-FORMS may be empty."
 (defvar borg-user-emacs-directory)
 (defvar borg-top-level-directory)
 
-(let* ((libdir (file-name-directory
-                (directory-file-name
-                 (file-name-directory
-                  (file-truename (or load-file-name buffer-file-name))))))
+(let* ((libdir (file-name-parent-directory
+                (file-name-directory
+                 (file-truename (or load-file-name buffer-file-name)))))
        (topdir (ignore-errors
                  (let ((default-directory libdir))
                    (file-name-as-directory
@@ -195,8 +192,7 @@ The Git variable `borg.drones-directory' can be used to override the
 default value.")
 
   (defconst borg-user-emacs-directory
-    (or (and (equal topdir (file-name-directory
-                            (directory-file-name borg-drones-directory)))
+    (or (and (equal topdir (file-name-parent-directory borg-drones-directory))
              topdir)
         (locate-dominating-file borg-drones-directory "init.el")
         (and (or (file-in-directory-p libdir user-emacs-directory)
@@ -205,9 +201,8 @@ default value.")
         (error "Could not determine `borg-user-emacs-directory'"))
     "Directory beneath which additional per-user Emacs-specific files are placed.
 The same as `user-emacs-directory', except if Emacs was started with
-something like \"emacs -q -l /path/to/init.el\".  When using Emacs 29.1
-or later, instead use \"emacs --init-directory=/path/to\", ensuring the
-values of these variables are the same, even though a non-standard init
+something like \"emacs --init-directory=/path/to\", ensuring the values
+of these variables are the same, even though a non-standard init
 directory is used.")
 
   (defconst borg-top-level-directory
@@ -828,42 +823,21 @@ and optional NATIVE are both non-nil, then also compile natively."
                              (expand-file-name (concat clone "-tests.el") dir)))
                      path))))
     (message " Creating %s..." file)
-    (static-if (require 'loaddefs-gen nil t)
-        ;; Stay close to what `package-generate-autoloads' does,
-        ;; but do not bind variables that make no difference and
-        ;; fully re-generate the file.
-        (progn
-          (borg--silence-loaddefs-generate
-            (loaddefs-generate
-             path file excludes
-             (prin1-to-string
-              '(add-to-list 'load-path
-                            (or (and load-file-name
-                                     (directory-file-name
-                                      (file-name-directory load-file-name)))
-                                (car load-path))))
-             nil t))
-          (when-let* ((buf (find-buffer-visiting file)))
-            (kill-buffer buf)))
-
-      ;; For Emacs 28.
-      (borg--remove-autoloads clone)
-      (let ((backup-inhibited t)
-            (version-control 'never)
-            (noninteractive t)
-            (autoload-excludes
-             (nconc excludes (bound-and-true-p autoload-excludes))))
-        ;; Since 35cd9197fc `package-autoload-ensure-default-file' sets
-        ;; the coding-system to fix bug#53529.  Doing that here as well
-        ;; caused #128 and to prevent that we use `with-temp-buffer'.
-        (with-temp-buffer
-          (let ((coding-system-for-write 'utf-8-emacs-unix))
-            (write-region (autoload-rubric file "package" t)
-                          nil file nil 'silent)))
-        (borg--silence-loaddefs-generate
-          (make-directory-autoloads path file)))
-      (when-let* ((buf (find-buffer-visiting file)))
-        (kill-buffer buf)))))
+    ;; Stay close to what `package-generate-autoloads' does, but do not
+    ;; bind variables that make no difference and fully re-generate the
+    ;; file.
+    (borg--silence-loaddefs-generate
+      (loaddefs-generate
+       path file excludes
+       (prin1-to-string
+        '(add-to-list 'load-path
+                      (or (and load-file-name
+                               (directory-file-name
+                                (file-name-directory load-file-name)))
+                          (car load-path))))
+       nil t))
+    (when-let* ((buf (find-buffer-visiting file)))
+      (kill-buffer buf))))
 
 (defun borg-compile (clone &optional path)
   "Compile libraries for the clone named CLONE in the directories in PATH."
