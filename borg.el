@@ -1,16 +1,16 @@
 ;;; borg.el --- Assimilate Emacs packages as Git submodules  -*- lexical-binding:t -*-
 
-;; Copyright (C) 2016-2026 Jonas Bernoulli
+;; Copyright (C) 2016-2027 Jonas Bernoulli
 
 ;; Author: Jonas Bernoulli <emacs.borg@jonas.bernoulli.dev>
 ;; Homepage: https://github.com/emacscollective/borg
 ;; Keywords: tools
 
-;; Package-Version: 4.6.3
+;; Package-Version: 4.7.0
 ;; Package-Requires: (
 ;;     (emacs "29.1")
-;;     (epkg   "4.2")
-;;     (magit  "4.7"))
+;;     (epkg   "4.3")
+;;     (magit  "4.8"))
 
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
